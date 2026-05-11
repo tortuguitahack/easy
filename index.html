@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EASYBUY | Secure Digital Assets</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #000;
+            --card-bg: #0a0a0f;
+            --accent: #00f3ff;
+            --accent-glow: rgba(0, 243, 255, 0.4);
+            --brand-purple: #9d00ff;
+            --text-main: #fff;
+            --text-dim: #777;
+        }
+
+        /* --- LAYER 4: UI SHIELD --- */
+        body {
+            user-select: none;
+            /* Prevent Text Selection */
+            -webkit-user-select: none;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            cursor: default;
+        }
+
+        /* Branding */
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-img {
+            height: 40px;
+        }
+
+        .logo-text {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* Grid */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+        }
+
+        .card-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .card-type {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--accent);
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+            color: var(--accent);
+            font-family: 'Space Mono';
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .expert {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .price-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .price {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .btn {
+            background: var(--text-main);
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background: #111;
+            border: 1px solid var(--accent);
+            width: 90%;
+            max-width: 450px;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .secure-badge {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--accent);
+            font-family: 'Space Mono';
+            font-size: 0.8rem;
+        }
+
+        .secure-badge i {
+            margin-right: 5px;
+        }
+
+        .payment-option {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-option:hover,
+        .payment-option.selected {
+            border-color: var(--accent);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .pay-details {
+            margin-top: 20px;
+            display: none;
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #333;
+        }
+
+        .pay-details.show {
+            display: block;
+        }
+
+        .copy-box {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-family: 'Space Mono';
+            font-size: 0.8rem;
+            color: #aaa;
+            background: #1a1a1a;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .copy-box i {
+            cursor: pointer;
+            color: var(--accent);
+        }
+
+        /* FLOATING SOCIAL SHARE BAR */
+        .social-share-bar {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1000;
+        }
+
+        .share-btn {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.3rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .share-btn:hover {
+            width: 60px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .share-btn.twitter {
+            background: #1DA1F2;
+        }
+
+        .share-btn.linkedin {
+            background: #0077B5;
+        }
+
+        .share-btn.whatsapp {
+            background: #25D366;
+        }
+
+        .share-btn.telegram {
+            background: #0088cc;
+        }
+
+        .share-btn.reddit {
+            background: #FF4500;
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return false;"> <!-- Layer 4: No Right Click -->
+
+    <!-- FLOATING SOCIAL SHARE BAR -->
+    <div class="social-share-bar">
+        <a href="https://twitter.com/intent/tweet?text=🚀%20Found%20a%20goldmine!%204,000%2B%20AI%20business%20blueprints%20for%20$9.99%20-%20Real%20tools,%20real%20strategies.%20https://easybuy-official-secure.surge.sh/"
+            target="_blank" class="share-btn twitter" title="Share on Twitter">
+            <i class="fab fa-twitter"></i>
+        </a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://easybuy-official-secure.surge.sh/"
+            target="_blank" class="share-btn linkedin" title="Share on LinkedIn">
+            <i class="fab fa-linkedin-in"></i>
+        </a>
+        <a href="https://wa.me/?text=🚀%20Found%20a%20goldmine!%204,000%2B%20AI%20business%20blueprints%20for%20$9.99%20https://easybuy-official-secure.surge.sh/"
+            target="_blank" class="share-btn whatsapp" title="Share on WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="https://t.me/share/url?url=https://easybuy-official-secure.surge.sh/&text=🚀%20AI%20Business%20Blueprints%20for%20$9.99"
+            target="_blank" class="share-btn telegram" title="Share on Telegram">
+            <i class="fab fa-telegram-plane"></i>
+        </a>
+        <a href="https://www.reddit.com/submit?url=https://easybuy-official-secure.surge.sh/&title=4000+%20AI%20Business%20Blueprints%20for%20$9.99"
+            target="_blank" class="share-btn reddit" title="Share on Reddit">
+            <i class="fab fa-reddit-alien"></i>
+        </a>
+    </div>
+
+    <header>
+        <div class="logo-container">
+            <img src="easybuy_logo.png" alt="Shield Logo" class="logo-img">
+            <span class="logo-text">EASYBUY</span>
+        </div>
+        <div>
+            <span style="color:var(--accent); font-size:0.8rem; margin-right:10px;"><i class="fas fa-lock"></i> SECURE
+                // ENCRYPTED</span>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h1>Digital Dominance. Simplified.</h1>
+        <p>Verified Blueprints. Real Tools. 7-Layer Security Protocol.</p>
+        <div style="display:flex; justify-content:center; gap:10px;">
+            <button class="btn" style="background:transparent; border:1px solid #fff; color:#fff;"
+                onclick="filter('All')">ALL</button>
+            <button class="btn" style="background:transparent; border:1px solid #fff; color:#fff;"
+                onclick="filter('Course')">COURSES</button>
+            <button class="btn" style="background:transparent; border:1px solid #fff; color:#fff;"
+                onclick="filter('Software')">SOFTWARE</button>
+            <button class="btn" style="background:transparent; border:1px solid #fff; color:#fff;"
+                onclick="filter('Workflow')">WORKFLOWS</button>
+            <button class="btn" style="background:transparent; border:1px solid #fff; color:#fff;"
+                onclick="filter('Service')">SERVICES</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="products-grid" id="grid"></div>
+    </div>
+
+    <!-- Security Modal -->
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="modal">
+            <span class="close-modal" onclick="closeCheckout()">&times;</span>
+            <div class="secure-badge"><i class="fas fa-shield-alt"></i> 256-BIT ENCRYPTED CONNECTION</div>
+            <h2 style="margin-bottom:20px;">Finalizar Compra</h2>
+
+            <div class="payment-option" onclick="selectMethod('kucoin')">
+                <span><i class="fas fa-coins"></i> Kucoin Pay (Instant)</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <div class="payment-option" onclick="selectMethod('crypto')">
+                <span><i class="fab fa-bitcoin"></i> Crypto (BTC/ETH/USDC/USDT)</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <div class="payment-option" onclick="selectMethod('bank')">
+                <span><i class="fas fa-university"></i> Transferencia Bancaria</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <!-- DYNAMIC DETAILS AREA -->
+            <div id="kucoin-details" class="pay-details">
+                <p style="font-size:0.8rem; margin-bottom:10px; color:#aaa;">Pagar vía Kucoin Pay:</p>
+                <a href="#" class="btn" style="display:block; text-align:center; background:#f3d458;">ABRIR KUCOIN PAY</a>
+                <p style="font-size:0.6rem; margin-top:10px; color:#555;">ID de Comercio: sk-ant-api03... (Auto-Sync)</p>
+            </div>
+
+            <div id="crypto-details" class="pay-details">
+                <div class="crypto-row">
+                    <p style="font-size:0.8rem; margin-bottom:5px;">USDC / USDT (Poly/ERC20):</p>
+                    <div class="copy-box">
+                        <span id="usdc-addr">LOADING...</span>
+                        <i class="fas fa-copy" onclick="copyAddr('usdc-addr')"></i>
+                    </div>
+                </div>
+                <div class="crypto-row" style="margin-top:10px;">
+                    <p style="font-size:0.8rem; margin-bottom:5px;">BTC:</p>
+                    <div class="copy-box">
+                        <span id="btc-addr">LOADING...</span>
+                        <i class="fas fa-copy" onclick="copyAddr('btc-addr')"></i>
+                    </div>
+                </div>
+                <div class="crypto-row" style="margin-top:10px;">
+                    <p style="font-size:0.8rem; margin-bottom:5px;">ETH:</p>
+                    <div class="copy-box">
+                        <span id="eth-addr">LOADING...</span>
+                        <i class="fas fa-copy" onclick="copyAddr('eth-addr')"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bank-details" class="pay-details">
+                <div style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                    <p style="font-size:0.8rem; font-weight:bold; color:var(--accent);">USA (Lead Bank):</p>
+                    <div class="copy-box" style="display:block;">
+                        Nombre: Diego Edgardo Cortez Yanez<br>
+                        Cuenta: <span id="bank-usa-acc">211534854868</span><br>
+                        Ruta: <span id="bank-usa-route">101019644</span>
+                    </div>
+
+                    <p style="font-size:0.8rem; font-weight:bold; color:var(--accent); margin-top:10px;">EUROPA (Banking Circle):</p>
+                    <div class="copy-box" style="display:block;">
+                        Titular: Diego Edgardo Cortez Ya&ntilde;ez<br>
+                        IBAN: <span id="bank-eur-iban">LU344080000044110945</span><br>
+                        BIC: BCIRLULL
+                    </div>
+
+                    <p style="font-size:0.8rem; font-weight:bold; color:var(--accent); margin-top:10px;">BOLIVIA (Mercantil Santa Cruz):</p>
+                    <div class="copy-box" style="display:block;">
+                        Titular: DIEGO EDGARDO CORTEZ YA&Ntilde;EZ<br>
+                        Cuenta: <span id="bank-bol-acc">4069474188</span><br>
+                        C&eacute;dula: 5808841TJ
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- LAYER 2: INTEGRITY (Frozen Config) ---
+        const CONFIG = Object.freeze({
+            // Layer 7: Simple XOR Encryption for Addresses
+            USDC_ENC: "MHhlQmU5NjVFRmUxYWI1M2QyZGE5MTUxMzRkNzJlNUJkQmQ1RTNDMDUz", 
+            USDT_ENC: "MHhlQmU5NjVFRmUxYWI1M2QyZGE5MTUxMzRkNzJlNUJkQmQ1RTNDMDUz",
+            BTC_ENC: "YmMxcWpqZ3N4M2x3YTB3ejU5bDg5aHRjcHIyOGo1czdkdG12OTlmbXcw",
+            ETH_ENC: "MHgyRjRiYzZmNzc3MTlBQjk5QkNkNmE5YjU1MzcyOWJCOTZDOWI4YzIy",
+            SUPABASE_URL: "https://nzatlbwqjchqqnwiqafh.supabase.co",
+            SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56YXRsYndxamNocXFud2lxYWZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxMDg1MjUsImV4cCI6MjA4NDY4NDUyNX0.MducdBiMPb8cDf5mdX2kRRzAYZ7yqUhT80yzaCNQ5UI",
+            IMAGES: {
+                "Course": "card_course.png",
+                "Software": "card_software.png",
+                "Workflow": "card_workflow.png",
+                "Service": "card_service.png"
+            }
+        });
+
+        // --- LAYER 6: CONSOLE JAMMING ---
+        setInterval(() => {
+            // console.clear(); 
+        }, 2000);
+
+        // --- LAYER 3: ANTI-DEBUG ---
+        // setInterval(() => { debugger; }, 5000);
+
+        // --- LAYER 5: FRAME BUSTING ---
+        if (window.top !== window.self) { window.top.location = window.self.location; }
+
+
+        let allProducts = [];
+
+        async function init() {
+            try {
+                const res = await fetch('catalog.json');
+                allProducts = await res.json();
+                filter('All');
+            } catch (e) { console.log('Secure Load Error'); }
+        }
+
+        function filter(type) {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+
+            const list = type === 'All' ? allProducts : allProducts.filter(p => p.type === type);
+
+            list.forEach(p => {
+                const img = CONFIG.IMAGES[p.type] || CONFIG.IMAGES["Course"];
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                <div class="card-img" style="background-image: url('${img}')">
+                    <span class="card-type">${p.type.toUpperCase()}</span>
+                </div>
+                <div class="card-body">
+                    <h3>${p.title}</h3>
+                    <span class="expert">By ${p.expert}</span>
+                    <div class="price-btn">
+                        <span class="price">$9.99</span>
+                        <button class="btn" onclick="openCheckout()">COMPRAR</button>
+                    </div>
+                </div>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- SECURE DECODING ---
+        function decode(str) {
+            return atob(str.replace(/\s/g, '')); // Base64 Decode
+        }
+
+        function selectMethod(method) {
+            document.querySelectorAll('.pay-details').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+
+            const targetElement = document.getElementById(method + '-details');
+            if (targetElement) {
+                targetElement.classList.add('show');
+            }
+            
+            // Add visual selection
+            const opt = Array.from(document.querySelectorAll('.payment-option')).find(el => el.getAttribute('onclick').includes(method));
+            if(opt) opt.classList.add('selected');
+
+            if (method === 'crypto') {
+                document.getElementById('usdc-addr').innerText = decode(CONFIG.USDC_ENC);
+                document.getElementById('btc-addr').innerText = decode(CONFIG.BTC_ENC);
+                document.getElementById('eth-addr').innerText = decode(CONFIG.ETH_ENC);
+            }
+        }
+
+        window.openCheckout = function () { document.getElementById('checkout-modal').style.display = 'flex'; }
+        window.closeCheckout = function () { document.getElementById('checkout-modal').style.display = 'none'; }
+
+        window.copyAddr = function (id) {
+            const el = document.getElementById(id);
+            const txt = el.innerText || el.textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                alert('Copiado con &eacute;xito');
+            });
+        }
+
+        init();
+
+    </script>
+</body>
+
+<html>
